@@ -1,7 +1,6 @@
 package fpdf
 
 import (
-	"bytes"
 	"io"
 	"path"
 	"path/filepath"
@@ -448,10 +447,6 @@ func (f *Fpdf) loadFontFile(name string) ([]byte, error) {
 	return f.files.ReadFile(path.Join(f.fontsPath, name))
 }
 
-func isAbsolutePath(p string) bool {
-	return filepath.IsAbs(p)
-}
-
 func (f *Fpdf) putfonts() {
 	if f.err != nil {
 		return
@@ -793,27 +788,3 @@ func (f *Fpdf) generateCIDFontMap(font *fontDefType, LastRune int) {
 	f.out("/W [" + w.String() + " ]")
 }
 
-// Load a font definition file from the given Reader
-func (f *Fpdf) loadfont(r io.Reader) (def fontDefType) {
-	if f.err != nil {
-		return
-	}
-	// dbg("Loading font [%s]", fontStr)
-	var buf bytes.Buffer
-	_, err := buf.ReadFrom(r)
-	if err != nil {
-		f.err = err
-		return
-	}
-	err = unmarshalFontDef(buf.Bytes(), &def)
-	if err != nil {
-		f.err = err
-		return
-	}
-
-	if def.i, err = generateFontID(def); err != nil {
-		f.err = err
-	}
-	// dump(def)
-	return
-}

@@ -116,9 +116,10 @@ func pathParse(pathStr string, adjustToPt float64) (segs []SVGBasicSegmentType, 
 				if j > 0 {
 					setup(prevArgCount)
 					// Repeat previous action
-					if seg.Cmd == 'M' {
+					switch seg.Cmd {
+					case 'M':
 						seg.Cmd = 'L'
-					} else if seg.Cmd == 'm' {
+					case 'm':
 						seg.Cmd = 'l'
 					}
 				} else {

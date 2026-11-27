@@ -24,7 +24,7 @@ type fmtBuffer struct {
 }
 
 func (b *fmtBuffer) printf(fmtStr string, args ...any) {
-	b.Buffer.WriteString(Sprintf(fmtStr, args...))
+	b.WriteString(Sprintf(fmtStr, args...))
 }
 
 func New(options ...any) (f *Fpdf) {

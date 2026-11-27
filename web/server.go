@@ -35,7 +35,7 @@ func main() {
 	mux := http.NewServeMux()
 
 	// Handler con o sin middleware de nocache
-	var finalHandler http.Handler = fs
+	finalHandler := fs
 	if *noCacheFlag {
 		log.Println("Caching disabled")
 		finalHandler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

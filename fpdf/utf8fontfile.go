@@ -61,11 +61,12 @@ func (fr *fileReader) Read(s int) []byte {
 }
 
 func (fr *fileReader) seek(shift int64, flag int) (int64, error) {
-	if flag == 0 {
+	switch flag {
+	case 0:
 		fr.readerPosition = shift
-	} else if flag == 1 {
+	case 1:
 		fr.readerPosition += shift
-	} else if flag == 2 {
+	case 2:
 		fr.readerPosition = int64(len(fr.array)) - shift
 	}
 	return int64(fr.readerPosition), nil
@@ -887,19 +888,20 @@ func (utf *utf8FontFile) getMetrics(metricCount, gid int) []byte {
 func (utf *utf8FontFile) parseLOCATable(format, numSymbols int) {
 	start := utf.SeekTable("loca")
 	utf.symbolPosition = make([]int, 0)
-	if format == 0 {
+	switch format {
+	case 0:
 		data := utf.getRange(start, (numSymbols*2)+2)
 		arr := unpackUint16Array(data)
 		for n := 0; n <= numSymbols; n++ {
 			utf.symbolPosition = append(utf.symbolPosition, arr[n+1]*2)
 		}
-	} else if format == 1 {
+	case 1:
 		data := utf.getRange(start, (numSymbols*4)+4)
 		arr := unpackUint32Array(data)
 		for n := 0; n <= numSymbols; n++ {
 			utf.symbolPosition = append(utf.symbolPosition, arr[n+1])
 		}
-	} else {
+	default:
 		println(Sprintf("Unknown loca table format %d", format))
 		return
 	}

@@ -247,9 +247,10 @@ func (i *ImageElement) draw(doc *Document, x, y, w float64) float64 {
 	}
 
 	posX := x
-	if i.align == "C" {
+	switch i.align {
+	case "C":
 		posX = x + (w-imgW)/2
-	} else if i.align == "R" {
+	case "R":
 		posX = x + w - imgW
 	}
 
@@ -426,8 +427,6 @@ func (c *CellElement) drawWithHeight(doc *Document, x, y, w, h float64) float64 
 		doc.internal.SetLineWidth(c.border.width)
 		if c.border.sides == "1" || c.border.sides == "" {
 			doc.internal.Rect(x, y, w, h, "D")
-		} else {
-			// individual sides...
 		}
 	}
 
@@ -442,9 +441,10 @@ func (c *CellElement) drawWithHeight(doc *Document, x, y, w, h float64) float64 
 		contentHeight += ch
 	}
 
-	if c.vAlign == "M" {
+	switch c.vAlign {
+	case "M":
 		innerY += (h - c.padding[0] - c.padding[2] - contentHeight) / 2
-	} else if c.vAlign == "B" {
+	case "B":
 		innerY = y + h - c.padding[2] - contentHeight
 	}
 

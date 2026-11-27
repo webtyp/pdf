@@ -2,9 +2,7 @@ package fpdf
 
 import (
 	"bytes"
-	"encoding/binary"
 	"io"
-	"math"
 	"path"
 
 	"webtyp.com/files"
@@ -229,49 +227,6 @@ type ImageInfoType struct {
 	scale float64 // Document scale factor
 	dpi   float64 // Dots-per-inch found from image file (png only)
 	i     string  // SHA-1 checksum of the above values.
-}
-
-type idEncoder struct {
-	w   io.Writer
-	buf []byte
-	err error
-}
-
-func newIDEncoder(w io.Writer) *idEncoder {
-	return &idEncoder{
-		w:   w,
-		buf: make([]byte, 8),
-	}
-}
-
-func (enc *idEncoder) i64(v int64) {
-	if enc.err != nil {
-		return
-	}
-	binary.LittleEndian.PutUint64(enc.buf, uint64(v))
-	_, enc.err = enc.w.Write(enc.buf)
-}
-
-func (enc *idEncoder) f64(v float64) {
-	if enc.err != nil {
-		return
-	}
-	binary.LittleEndian.PutUint64(enc.buf, math.Float64bits(v))
-	_, enc.err = enc.w.Write(enc.buf)
-}
-
-func (enc *idEncoder) str(v string) {
-	if enc.err != nil {
-		return
-	}
-	_, enc.err = enc.w.Write([]byte(v))
-}
-
-func (enc *idEncoder) bytes(v []byte) {
-	if enc.err != nil {
-		return
-	}
-	_, enc.err = enc.w.Write(v)
 }
 
 // PointConvert returns the value of pt, expressed in points (1/72 inch), as a
@@ -524,13 +479,6 @@ func (v pdfVersion) String() string {
 	min := int64(byte(v))
 	return fmt.Sprintf("%d.%d", maj, min)
 }
-
-type encType struct {
-	uv   int
-	name string
-}
-
-type encListType [256]encType
 
 var (
 	fontBoxDef = model.Definition{
@@ -812,16 +760,3 @@ func (f *fontDefType) DecodeFields(r model.FieldReader) {
 	}
 }
 
-type fontInfoType struct {
-	Data               []byte
-	File               string
-	OriginalSize       int
-	FontName           string
-	Bold               bool
-	IsFixedPitch       bool
-	UnderlineThickness int
-	UnderlinePosition  int
-	Widths             []int
-	Size1, Size2       uint32
-	Desc               FontDescType
-}

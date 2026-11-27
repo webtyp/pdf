@@ -428,23 +428,6 @@ func (d *Document) setTextColor(c color.Color) {
 	d.internal.SetTextColor(r, g, b)
 }
 
-func (d *Document) drawTextAt(x, y float64, text, style string, size float64) {
-	d.internal.SetXY(x, y)
-	d.internal.SetFont(d.getActiveFontName(), style, size)
-	d.internal.Cell(0, size/2.8, text)
-}
-
-func (d *Document) cellAt(x, y, w, h float64, text, style string, size float64, align string) {
-	d.internal.SetXY(x, y)
-	d.internal.SetFont(d.getActiveFontName(), style, size)
-	d.internal.CellFormat(w, h, text, "", 0, align, false, 0, "")
-}
-
-func (d *Document) measureText(text, style string, size float64) (width, height float64) {
-	d.internal.SetFont(d.getActiveFontName(), style, size)
-	return d.internal.GetStringWidth(text), size / 2.8
-}
-
 // --- Page Header/Footer ---
 
 type PageHeader struct {
