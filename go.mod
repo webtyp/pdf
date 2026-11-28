@@ -24,6 +24,7 @@ require (
 	webtyp.com/disk v0.1.0
 	webtyp.com/js v0.1.6
 	webtyp.com/lang v0.1.16
+	webtyp.com/tinygo v1.0.1
 )
 
 require (

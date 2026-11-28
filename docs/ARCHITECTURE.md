@@ -36,5 +36,5 @@ saber que `chart` existe. `chart` importa `pdf` y construye sus gráficos sobre
 
 - `definition.go` declares `DocumentSpecModel`, `BlockSpecModel`, `TableColSpecModel`, `TableRowSpecModel`, and `TableCellSpecModel` with `Wire: true`; `definitionc` generates `definition_gen.go` (zero reflection via `webtyp/json`).
 - `RenderJSON(specJSON []byte, tf Typeface, opts ...Option) ([]byte, error)` decodes a spec and renders `%PDF-` bytes in memory via `Document.OutputTo`.
-- `NewWorkerHandler(tf Typeface, opts ...Option) js.WebWorkerHandler` bridges `RenderJSON` to `js.ServeWorker` (`examples/worker_pdf/main.go`).
+- `NewWorkerHandler(tf Typeface, opts ...Option) js.WebWorkerHandler` bridges `RenderJSON` to `js.ServeWorker` in `webworker/main.go` (`//go:build wasm && tinygo`): every app whose build reaches `webtyp.com/pdf` gets `/pdf.wasm` + `/pdf.worker.js` from `sitec` without writing anything (`tests/webworker_build_test.go` compiles it with TinyGo).
 - Measured TinyGo WASM Worker size (`tinygo build -target wasm -opt=z -no-debug`): **759 KB** raw (**287 KB** gzip), loaded lazily on demand.
