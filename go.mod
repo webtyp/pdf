@@ -23,12 +23,12 @@ require (
 	webtyp.com/context v0.0.23
 	webtyp.com/disk v0.1.0
 	webtyp.com/js v0.1.6
-	webtyp.com/lang v0.1.16
+	webtyp.com/lang v0.1.24
 	webtyp.com/tinygo v1.0.2
 )
 
 require (
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/escape v0.1.0 // indirect
-	webtyp.com/filepath v0.1.0 // indirect
+	webtyp.com/filepath v0.1.3 // indirect
 )
