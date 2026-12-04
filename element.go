@@ -5,6 +5,14 @@ import (
 	. "webtyp.com/fmt"
 )
 
+// Block is what Document.Draw places in the flow of the page, below what is already there: pdf.Text, pdf.Image and
+// pdf.Table. Building one draws nothing; only Document.Draw does, so there is one way to put content on the page.
+//
+//	doc.Draw(pdf.Text("Conclusión").Bold())
+type Block interface {
+	drawBlock(d *Document)
+}
+
 // Element is the interface for all layout components.
 type Element interface {
 	draw(doc *Document, x, y, w float64) (height float64)
@@ -13,7 +21,6 @@ type Element interface {
 
 // Text element represents a paragraph of text.
 type TextElement struct {
-	doc     *Document // set by Document.AddText (flow mode); nil for package-level pdf.Text
 	content string
 	bold    bool
 	italic  bool
@@ -22,17 +29,17 @@ type TextElement struct {
 	align   string // L, C, R, J
 }
 
+// Text builds a paragraph; Document.Draw puts it on the page.
+//
+//	doc.Draw(pdf.Text("Esófago sin lesiones").Justify())
 func Text(s string) *TextElement {
 	return &TextElement{content: s, align: "L"}
 }
 
-// Draw renders this text in flow mode. Requires the element to have been
-// created via Document.AddText. Returns the document for chaining.
-func (t *TextElement) Draw() *Document {
-	if t.doc == nil {
-		return nil
-	}
-	d := t.doc
+// Text is a paragraph; it is drawn by Document.Draw.
+//
+//	doc.Draw(pdf.Text("Conclusión").Bold())
+func (t *TextElement) drawBlock(d *Document) {
 	style := t.getStyle()
 	size := t.getSize(d)
 	color := t.color
@@ -57,7 +64,6 @@ func (t *TextElement) Draw() *Document {
 	// to the Word/Google Docs default of 1.15-1.2x.
 	d.internal.MultiCell(0, size*0.45, t.content, "", align, false)
 	d.setTextColor(d.theme.Body)
-	return d
 }
 
 func (t *TextElement) Bold() *TextElement {
@@ -162,24 +168,20 @@ func (t *TextElement) measure(doc *Document, w float64) (float64, float64) {
 
 // Image element.
 type ImageElement struct {
-	doc    *Document // set by Document.AddImage (flow mode); nil for package-level pdf.Image
 	id     ImageID
 	width  float64
 	height float64
 	align  string // L, C, R
 }
 
+// Image builds an image from a registered ImageID; Document.Draw puts it on the page.
+//
+//	doc.Draw(pdf.Image(logo).Width(20))
 func Image(id ImageID) *ImageElement {
 	return &ImageElement{id: id, align: "L"}
 }
 
-// Draw renders this image in flow mode. Requires the element to have been
-// created via Document.AddImage. Returns the document for chaining.
-func (i *ImageElement) Draw() *Document {
-	if i.doc == nil {
-		return nil
-	}
-	d := i.doc
+func (i *ImageElement) drawBlock(d *Document) {
 	x := d.getCursorX()
 	y := d.getCursorY()
 	pageW, _ := d.internal.GetPageSize()
@@ -187,7 +189,6 @@ func (i *ImageElement) Draw() *Document {
 	w := pageW - lMargin - rMargin - (x - lMargin)
 	h := i.draw(d, x, y, w)
 	d.setCursorY(y + h)
-	return d
 }
 
 func (i *ImageElement) Width(mm float64) *ImageElement {

@@ -1,0 +1,19 @@
+{
+  "languages": ["es", "zh", "hi", "ar", "pt", "fr", "de", "ru"],
+  "keys": {
+    "SVG extent": ["tamaño del SVG", "SVG 尺寸", "SVG का आकार", "أبعاد SVG", "tamanho do SVG", "dimensions du SVG", "SVG-Ausmaß", "размер SVG"],
+    "SVG path command": ["comando de trazado SVG", "SVG 路径命令", "SVG पथ आदेश", "أمر مسار SVG", "comando de caminho SVG", "commande de tracé SVG", "SVG-Pfadbefehl", "команда пути SVG"],
+    "arguments numeric": ["argumentos numéricos", "数值参数", "संख्यात्मक तर्क", "الوسائط الرقمية", "argumentos numéricos", "arguments numériques", "numerische Argumente", "числовые аргументы"],
+    "at first position got": ["en la primera posición se recibió", "第一个位置收到", "पहली स्थिति में मिला", "في الموضع الأول وُجد", "na primeira posição veio", "en première position reçu", "an erster Stelle erhalten", "в первой позиции получено"],
+    "attachments": ["adjuntos", "附件", "अनुलग्नक", "المرفقات", "anexos", "pièces jointes", "Anhänge", "вложения"],
+    "documents are different": ["los documentos son distintos", "文档不同", "दस्तावेज़ अलग हैं", "المستندات مختلفة", "os documentos são diferentes", "les documents sont différents", "die Dokumente sind verschieden", "документы различаются"],
+    "format": ["formato", "格式", "प्रारूप", "التنسيق", "formato", "format", "Format", "формат"],
+    "image grid without columns": ["grilla de imágenes sin columnas", "图像网格没有列", "छवि ग्रिड में कॉलम नहीं हैं", "شبكة صور بلا أعمدة", "grade de imagens sem colunas", "grille d’images sans colonnes", "Bildraster ohne Spalten", "сетка изображений без столбцов"],
+    "image not found": ["imagen no encontrada", "未找到图像", "छवि नहीं मिली", "الصورة غير موجودة", "imagem não encontrada", "image introuvable", "Bild nicht gefunden", "изображение не найдено"],
+    "in WASM": ["en WASM", "在 WASM 中", "WASM में", "في WASM", "em WASM", "dans WASM", "in WASM", "в WASM"],
+    "invalid": ["no válido", "无效", "अमान्य", "غير صالح", "inválido", "non valide", "ungültig", "недопустимо"],
+    "invalid document spec": ["especificación de documento no válida", "文档规格无效", "अमान्य दस्तावेज़ विनिर्देश", "مواصفات مستند غير صالحة", "especificação de documento inválida", "spécification de document non valide", "ungültige Dokumentbeschreibung", "недопустимое описание документа"],
+    "unknown block kind": ["tipo de bloque desconocido", "未知的块类型", "अज्ञात ब्लॉक प्रकार", "نوع كتلة غير معروف", "tipo de bloco desconhecido", "type de bloc inconnu", "unbekannte Blockart", "неизвестный тип блока"],
+    "unsupported": ["no soportado", "不支持", "असमर्थित", "غير مدعوم", "não suportado", "non pris en charge", "nicht unterstützt", "не поддерживается"]
+  }
+}

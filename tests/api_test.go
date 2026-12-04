@@ -4,6 +4,7 @@ import (
 	"os"
 	"testing"
 
+	"webtyp.com/disk"
 	"webtyp.com/font"
 	"webtyp.com/pdf"
 )
@@ -13,19 +14,19 @@ func TestAPI_Basic(t *testing.T) {
 	_ = os.Remove(out)
 
 	d := font.Declare("Roboto", fontDir)
-	tf, err := pdf.LoadDeclared(d)
+	tf, err := pdf.LoadDeclared(d, disk.Files{})
 	if err != nil {
 		t.Fatalf("loading typeface: %v", err)
 	}
 
-	doc := pdf.NewDocument(tf)
+	doc := pdf.NewDocument(tf, disk.Files{})
 	doc.SetPageHeader().SetLeftText("Test Header")
 	doc.SetPageFooter().WithPageTotal("R")
 	doc.AddPage()
 	doc.AddHeader1("Hello World")
-	doc.AddText("This is a test document.").Draw()
+	doc.Draw(pdf.Text("This is a test document."))
 	doc.SpaceBefore(10)
-	doc.AddText("Another paragraph.").Bold().AlignRight().Draw()
+	doc.Draw(pdf.Text("Another paragraph.").Bold().AlignRight())
 
 	writeErr := doc.WritePdf(out)
 	if writeErr != nil {

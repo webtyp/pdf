@@ -68,18 +68,3 @@ func BenchmarkParseJPG(b *testing.B) {
 		_ = pdf.parsejpg(bytes.NewReader(raw))
 	}
 }
-
-func BenchmarkParseGIF(b *testing.B) {
-	raw, err := os.ReadFile("image/logo.gif")
-	if err != nil {
-		b.Fatal(err)
-	}
-
-	pdf := New("P", "mm", "A4", "")
-	pdf.AddPage()
-
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		_ = pdf.parsegif(bytes.NewReader(raw))
-	}
-}

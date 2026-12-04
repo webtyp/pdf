@@ -5,7 +5,7 @@ How a JS frontend invokes `webtyp/pdf` inside a lazy TinyGo WASM Web Worker (`/p
 ```mermaid
 flowchart TD
     JS["Frontend JS (DocumentSpec JSON)"] -->|postMessage| Worker["/pdf.worker.js + /pdf.wasm"]
-    Worker -->|js.ServeWorker| Handler["pdf.NewWorkerHandler(tf, opts...)"]
+    Worker -->|js.ServeWorker| Handler["pdf.NewWorkerHandler(tf, images, opts...)"]
     Handler --> Decode["json.Decode(specJSON, &DocumentSpec)"]
     Decode -->|malformed JSON| ErrSpec["ErrInvalidSpec"]
     Decode -->|valid| Walk["Walk DocumentSpec.Blocks"]

@@ -34,6 +34,16 @@ var TableColSpecModel = model.Definition{
 	},
 }
 
+// ImageRefSpecModel names one image by its path in the document's files (the store given to NewDocument). In the browser
+// Worker those files are the OPFS folder ImagesFolder, where the page writes the photos.
+var ImageRefSpecModel = model.Definition{
+	Name: "image_ref_spec",
+	Wire: true,
+	Fields: model.Fields{
+		{Name: "path", Type: model.Text()},
+	},
+}
+
 // BlockSpecModel declares one declarative layout block rendered in flow order.
 var BlockSpecModel = model.Definition{
 	Name: "block_spec",
@@ -48,6 +58,8 @@ var BlockSpecModel = model.Definition{
 		{Name: "space_mm", Type: model.Float(), OmitEmpty: true},
 		{Name: "cols", Type: model.StructSlice(&TableColSpecModel), OmitEmpty: true},
 		{Name: "rows", Type: model.StructSlice(&TableRowSpecModel), OmitEmpty: true},
+		{Name: "columns", Type: model.Int(), OmitEmpty: true},
+		{Name: "images", Type: model.StructSlice(&ImageRefSpecModel), OmitEmpty: true},
 	},
 }
 
@@ -56,7 +68,11 @@ var DocumentSpecModel = model.Definition{
 	Name: "document_spec",
 	Wire: true,
 	Fields: model.Fields{
+		{Name: "header_image", Type: model.Text(), OmitEmpty: true},
+		{Name: "header_image_width_mm", Type: model.Float(), OmitEmpty: true},
 		{Name: "header_left", Type: model.Text(), OmitEmpty: true},
+		{Name: "header_right", Type: model.Text(), OmitEmpty: true},
+		{Name: "footer_center", Type: model.Text(), OmitEmpty: true},
 		{Name: "footer_page_total_align", Type: model.Text(), OmitEmpty: true},
 		{Name: "blocks", Type: model.StructSlice(&BlockSpecModel)},
 	},

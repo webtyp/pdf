@@ -27,9 +27,11 @@ type imageEntry struct {
 	path string
 }
 
-// LoadDeclared loads the four faces named by the font.Declaration.
-// The .ttf extension is appended by this package.
-func LoadDeclared(d font.Declaration) (Typeface, error) {
+// LoadDeclared loads the four faces named by the font.Declaration from where: disk.Files{} on a server,
+// fetch.Files{} in a browser Worker (the site serves the fonts). The .ttf extension is appended by this package.
+//
+//	tf, err := pdf.LoadDeclared(font.Declare("Roboto", "/fonts/"), fetch.Files{})
+func LoadDeclared(d font.Declaration, from files.Reader) (Typeface, error) {
 	dir := d.Dir()
 	if dir != "" && dir[len(dir)-1] != '/' {
 		dir += "/"
@@ -38,7 +40,7 @@ func LoadDeclared(d font.Declaration) (Typeface, error) {
 
 	load := func(style font.Style) ([]byte, error) {
 		path := dir + f.Face(style) + ".ttf"
-		data, err := defaultFiles().ReadFile(path)
+		data, err := from.ReadFile(path)
 		if err != nil {
 			return nil, Errf("face %s missing: %s: %v", f.Face(style), path, err)
 		}
@@ -87,24 +89,6 @@ type Document struct {
 
 type Option func(*Document)
 
-// WithFiles sets where the Document reads fonts and images and writes its output, e.g.
-// webtyp.com/opfs in a browser Worker or webtyp.com/files/mem in tests. Without it, a server
-// build uses the disk and a browser build uses fetch plus a download.
-func WithFiles(rw files.ReadWriter) Option {
-	return func(d *Document) {
-		d.files = rw
-	}
-}
-
-// documentFiles lets fpdf always use the Document's current files, including one set by
-// WithFiles after construction.
-type documentFiles struct{ d *Document }
-
-func (f documentFiles) ReadFile(path string) ([]byte, error) { return f.d.files.ReadFile(path) }
-func (f documentFiles) WriteFile(path string, data []byte) error {
-	return f.d.files.WriteFile(path, data)
-}
-
 func WithLogger(fn func(...any)) Option {
 	return func(d *Document) {
 		d.logger = fn
@@ -124,17 +108,20 @@ func WithMargins(left, top, right, bottom float64) Option {
 	}
 }
 
-// NewDocument creates a new Document instance with UTF-8 support.
-func NewDocument(t Typeface, opts ...Option) *Document {
+// NewDocument creates a Document that reads its images from store and writes its output there: disk.Files{} on a
+// server, webtyp.com/opfs in a browser Worker, webtyp.com/files/mem in tests.
+//
+//	doc := pdf.NewDocument(tf, disk.Files{})
+func NewDocument(t Typeface, store files.ReadWriter, opts ...Option) *Document {
 	d := &Document{
+		files:      store,
+		logger:     Println,
 		typefaces:  []Typeface{t},
 		activeFont: TypefaceID(0),
 		images:     []imageEntry{},
 		theme:      DefaultTheme,
 	}
-	d.initIO() // initializes logger + IO depending on build tag
-	d.files = defaultFiles()
-	d.internal = fpdf.New(documentFiles{d}, fpdf.AutoFirstPage)
+	d.internal = fpdf.New(store, fpdf.AutoFirstPage)
 	d.internal.SetMargins(20, 20, 20)
 	d.internal.SetAutoPageBreak(true, 20)
 
@@ -266,8 +253,14 @@ func (d *Document) RegisterImage(path string) (ImageID, error) {
 	return ImageID(id), nil
 }
 
-// Draw is a placeholder for consistency, though currently operations draw immediately.
-func (d *Document) Draw() *Document {
+// Draw places b on the page, below what is already there, and answers the document for chaining.
+//
+//	doc.Draw(pdf.Text("Conclusión").Bold()).Draw(pdf.Image(logo).Width(20))
+func (d *Document) Draw(b Block) *Document {
+	if d.err != nil {
+		return d
+	}
+	b.drawBlock(d)
 	return d
 }
 
@@ -296,11 +289,6 @@ func (d *Document) OutputTo(w io.Writer) error {
 }
 
 // --- Base Components ---
-
-// AddText adds a text paragraph in flow mode.
-func (d *Document) AddText(text string) *TextElement {
-	return &TextElement{doc: d, content: text, align: "L"}
-}
 
 // AddHeader1 adds a level 1 header.
 func (d *Document) AddHeader1(text string) *Document {
@@ -379,11 +367,6 @@ func (d *Document) drawLineH(x, y, width float64, c color.Color, thickness float
 	d.internal.SetLineWidth(0.2)
 }
 
-// AddImage adds an image by ID in flow mode.
-func (d *Document) AddImage(id ImageID) *ImageElement {
-	return &ImageElement{doc: d, id: id, align: "L"}
-}
-
 func (d *Document) drawImageAt(name string, x, y, width float64) {
 	d.internal.Image(name, x, y, width, 0, false, "", 0, "")
 }
@@ -431,24 +414,60 @@ func (d *Document) setTextColor(c color.Color) {
 // --- Page Header/Footer ---
 
 type PageHeader struct {
-	doc       *Document
-	leftText  string
-	rightText string
+	doc        *Document
+	leftText   string
+	rightText  string
+	image      ImageID
+	hasImage   bool
+	imageWidth float64
 }
+
+// headerTop is where the header starts on every page, in mm from the top edge.
+const headerTop = 10
+
+// headerTextHeight is the height of the header's line of text, in mm.
+const headerTextHeight = 10
+
+// headerGap is the space between the header and the page's content, in mm.
+const headerGap = 10
 
 func (d *Document) SetPageHeader() *PageHeader {
 	ph := &PageHeader{doc: d}
 	d.internal.SetHeaderFunc(func() {
-		d.internal.SetY(10) // Standard header position
+		lMargin, _, _, _ := d.internal.GetMargins()
+		bottom := float64(headerTop + headerTextHeight)
+		x := lMargin
+		if ph.hasImage {
+			name := Sprintf("img_%d", int(ph.image))
+			d.drawImageAt(name, lMargin, headerTop, ph.imageWidth)
+			if info := d.internal.GetImageInfo(name); info != nil && info.Width() > 0 {
+				if h := headerTop + ph.imageWidth*info.Height()/info.Width(); h > bottom {
+					bottom = h
+				}
+			}
+			x += ph.imageWidth + headerGap/2
+		}
+		d.internal.SetXY(x, headerTop)
 		d.internal.SetFont(d.getActiveFontName(), "I", 8)
 		if ph.leftText != "" {
-			d.internal.Cell(0, 10, ph.leftText)
+			d.internal.Cell(0, headerTextHeight, ph.leftText)
 		}
 		if ph.rightText != "" {
-			d.internal.CellFormat(0, 10, ph.rightText, "", 0, "R", false, 0, "")
+			d.internal.SetX(lMargin)
+			d.internal.CellFormat(0, headerTextHeight, ph.rightText, "", 0, "R", false, 0, "")
 		}
-		d.internal.Ln(20) // Space after header
+		d.internal.SetY(bottom + headerGap)
 	})
+	return ph
+}
+
+// SetLeftImage draws a registered image (a logo) at the left of every page's header, widthMm wide;
+// the left text moves to its right and the header grows to the image's height.
+//
+//	logo, _ := doc.RegisterImage("logo.png")
+//	doc.SetPageHeader().SetLeftImage(logo, 30).SetRightText("Clínica")
+func (ph *PageHeader) SetLeftImage(id ImageID, widthMm float64) *PageHeader {
+	ph.image, ph.hasImage, ph.imageWidth = id, true, widthMm
 	return ph
 }
 

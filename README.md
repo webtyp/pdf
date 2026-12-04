@@ -15,28 +15,59 @@ TwPDF now features a declarative, flow-first API that prioritizes composition ov
 
 ```go
 import (
+	"webtyp.com/disk"
 	"webtyp.com/font"
 	"webtyp.com/pdf"
 )
 
 // Declare the font family and path
 d := font.Declare("Roboto", "fonts/")
-tf, err := pdf.LoadDeclared(d)
+tf, err := pdf.LoadDeclared(d, disk.Files{}) // in a browser Worker: fetch.Files{}
 if err != nil {
 	panic(err)
 }
 
-// Create a new document with the typeface
-doc := pdf.NewDocument(tf)
+// Create a new document: it reads images from and writes its output to the store you pass
+doc := pdf.NewDocument(tf, disk.Files{})
 doc.AddPage()
 
-doc.AddTable().
+doc.Draw(pdf.Table().
     Cols("30%", "auto").
     Row("Key", "Value").
-    Row("Name", "John Doe").
-    Draw()
+    Row("Name", "John Doe"),
+)
 
 doc.WritePdf("output.pdf")
 ```
 
+Nothing reaches the page until `doc.Draw` receives it: `pdf.Text`, `pdf.Image` and `pdf.Table` only build.
+
 See `examples/contract_layout/main.go` for a full example.
+
+## Browser: photos, logo and live preview
+
+The PDF is drawn in the Web Worker `/pdf.worker.js` (built by `sitec` from [webworker/main.go](webworker/main.go)).
+The page never sends image bytes: it writes each image to the OPFS folder `pdf.ImagesFolder`, and the document names
+it by path. `frontend.Renderer` (`webtyp.com/pdf/frontend`, browser only) draws the newest document only: while one is
+being drawn, later ones replace each other.
+
+```go
+// in a goroutine started by the page (OPFS waits for the browser)
+images, err := opfs.Open(pdf.ImagesFolder)
+if err != nil {
+	return
+}
+_ = images.WriteFile("visit-42/1.jpg", photo) // photo from media/frontend Stream.TakePhoto
+r := frontend.NewRenderer(func(doc []byte, err error) { /* show doc */ })
+r.Render(&pdf.DocumentSpec{
+	HeaderImage:  "logo.png",
+	HeaderRight:  "Unidad de Gastroscopía",
+	FooterCenter: "Calle 123 · Fono 555",
+	Blocks: []pdf.BlockSpec{
+		{Kind: pdf.BlockKindH1, Text: "Panendoscopía"},
+		{Kind: pdf.BlockKindImageGrid, Columns: 4, Images: []pdf.ImageRefSpec{{Path: "visit-42/1.jpg"}}},
+	},
+})
+```
+
+Source: [render_json.go](render_json.go) (`image_grid`, header logo), [frontend/renderer.go](frontend/renderer.go).

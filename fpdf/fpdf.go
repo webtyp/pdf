@@ -1374,8 +1374,6 @@ func (f *Fpdf) ImageTypeFromMime(mimeStr string) (tp string) {
 		tp = "jpg"
 	case "image/jpeg":
 		tp = "jpg"
-	case "image/gif":
-		tp = "gif"
 	default:
 		f.SetErrorf("unsupported image type: %s", mimeStr)
 	}
@@ -1448,7 +1446,7 @@ func (f *Fpdf) imageOut(info *ImageInfoType, x, y, w, h float64, allowNegativeX,
 	}
 }
 
-// Image puts a JPEG, PNG or GIF image in the current page.
+// Image puts a JPEG or PNG image in the current page.
 //
 // Deprecated in favor of ImageOptions -- see that function for
 // details on the behavior of arguments
@@ -1460,7 +1458,7 @@ func (f *Fpdf) Image(imageNameStr string, x, y, w, h float64, flow bool, tp stri
 	f.ImageOptions(imageNameStr, x, y, w, h, flow, options, link, linkStr)
 }
 
-// ImageOptions puts a JPEG, PNG or GIF image in the current page. The size it
+// ImageOptions puts a JPEG or PNG image in the current page. The size it
 // will take on the page can be specified in different ways. If both w and h
 // are 0, the image is rendered at 96 dpi. If either w or h is zero, it will be
 // calculated from the other dimension so that the aspect ratio is maintained.
@@ -1474,9 +1472,8 @@ func (f *Fpdf) Image(imageNameStr string, x, y, w, h float64, flow bool, tp stri
 // indicate their dpi extents.
 //
 // Supported JPEG formats are 24 bit, 32 bit and gray scale. Supported PNG
-// formats are 24 bit, indexed color, and 8 bit indexed gray scale. If a GIF
-// image is animated, only the first frame is rendered. Transparency is
-// supported. It is possible to put a link on the image.
+// formats are 24 bit, indexed color, and 8 bit indexed gray scale. GIF is not supported.
+// Transparency is supported. It is possible to put a link on the image.
 //
 // imageNameStr may be the name of an image as registered with a call to either
 // RegisterImageReader() or RegisterImage(). In the first case, the image is
@@ -1523,7 +1520,7 @@ func (f *Fpdf) RegisterImageReader(imgName, tp string, r io.Reader) (info *Image
 // parsing an image.
 //
 // ImageType's possible values are (case insensitive):
-// "JPG", "JPEG", "PNG" and "GIF". If empty, the type is inferred from
+// "JPG", "JPEG" and "PNG". If empty, the type is inferred from
 // the file extension.
 //
 // ReadDpi defines whether to attempt to automatically read the image
@@ -1570,8 +1567,6 @@ func (f *Fpdf) RegisterImageOptionsReader(imgName string, options ImageOptions, 
 		info = f.parsejpg(r)
 	case "png":
 		info = f.parsepng(r, options.ReadDpi)
-	case "gif":
-		info = f.parsegif(r)
 	default:
 		f.err = Errf("unsupported image type: %s", options.ImageType)
 	}

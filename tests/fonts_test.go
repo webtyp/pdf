@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"webtyp.com/disk"
 	"webtyp.com/font"
 	"webtyp.com/pdf"
 )
@@ -42,12 +43,12 @@ const sample = `Señor Muñoz — ítem “café orgánico” ¿1.250 €? ¡Sí
 func TestFonts_AllStyles(t *testing.T) {
 	// First load primary font
 	d0 := font.Declare(font.Family(families[0].name), fontDir)
-	primaryTf, err := pdf.LoadDeclared(d0)
+	primaryTf, err := pdf.LoadDeclared(d0, disk.Files{})
 	if err != nil {
 		t.Fatalf("loading primary typeface: %v", err)
 	}
 
-	doc := pdf.NewDocument(primaryTf)
+	doc := pdf.NewDocument(primaryTf, disk.Files{})
 
 	// Map to keep track of typeface IDs
 	type testFontReg struct {
@@ -64,7 +65,7 @@ func TestFonts_AllStyles(t *testing.T) {
 	for i := 1; i < len(families); i++ {
 		f := families[i]
 		d := font.Declare(font.Family(f.name), fontDir)
-		tf, err := pdf.LoadDeclared(d)
+		tf, err := pdf.LoadDeclared(d, disk.Files{})
 		if err != nil {
 			t.Fatalf("loading typeface %s: %v", f.name, err)
 		}
@@ -80,10 +81,10 @@ func TestFonts_AllStyles(t *testing.T) {
 		doc.SetSize(12)
 		doc.AddHeader2(reg.name + " — " + reg.note)
 
-		doc.AddText("REGULAR   " + sample).Draw()
-		doc.AddText("BOLD      " + sample).Bold().Draw()
-		doc.AddText("ITALIC    " + sample).Italic().Draw()
-		doc.AddText("BOLD+ITAL " + sample).Bold().Italic().Draw()
+		doc.Draw(pdf.Text("REGULAR   " + sample))
+		doc.Draw(pdf.Text("BOLD      " + sample).Bold())
+		doc.Draw(pdf.Text("ITALIC    " + sample).Italic())
+		doc.Draw(pdf.Text("BOLD+ITAL " + sample).Bold().Italic())
 
 		doc.SpaceBefore(6)
 		doc.AddSeparator()
@@ -153,7 +154,7 @@ func TestFonts_MissingFaceErrors(t *testing.T) {
 			}
 
 			d := font.Declare("Roboto", dir)
-			_, err = pdf.LoadDeclared(d)
+			_, err = pdf.LoadDeclared(d, disk.Files{})
 			if err == nil {
 				t.Fatalf("LoadDeclared succeeded, want error for missing %s", tc.missing)
 			}

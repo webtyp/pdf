@@ -210,8 +210,6 @@ func (ps PageSize) Height() float64 {
 }
 
 // ImageInfoType contains size, color and other information about an image.
-// Changes to this structure should be reflected in its GobEncode and GobDecode
-// methods.
 type ImageInfoType struct {
 	data  []byte  // Raw image data
 	smask []byte  // Soft Mask, an 8bit per-pixel transparency mask
@@ -268,7 +266,7 @@ func (info *ImageInfoType) Height() float64 {
 
 // SetDpi sets the dots per inch for an image. PNG images MAY have their dpi
 // set automatically, if the image specifies it. DPI information is not
-// currently available automatically for JPG and GIF images, so if it's
+// currently available automatically for JPG images, so if it's
 // important to you, you can set it here. It defaults to 72 dpi.
 func (info *ImageInfoType) SetDpi(dpi float64) {
 	info.dpi = dpi
@@ -483,6 +481,7 @@ func (v pdfVersion) String() string {
 var (
 	fontBoxDef = model.Definition{
 		Name: "font_box",
+		Wire: true, // a font file format: field names are protocol, never screen text
 		Fields: model.Fields{
 			{Name: "Xmin", Type: model.Int()},
 			{Name: "Ymin", Type: model.Int()},
@@ -491,8 +490,31 @@ var (
 		},
 	}
 
+	fontDefDef = model.Definition{
+		Name: "font_def",
+		Wire: true, // a font file format: field names are protocol, never screen text
+		Fields: model.Fields{
+			{Name: "Tp", Type: model.Text()},
+			{Name: "Name", Type: model.Text()},
+			{Name: "Desc", Type: model.Struct(&fontDescDef)},
+			{Name: "Up", Type: model.Int()},
+			{Name: "Ut", Type: model.Int()},
+			{Name: "Cw", Type: model.IntSlice()},
+			{Name: "Enc", Type: model.Text()},
+			{Name: "Diff", Type: model.Text()},
+			{Name: "File", Type: model.Text()},
+			{Name: "Size1", Type: model.Int()},
+			{Name: "Size2", Type: model.Int()},
+			{Name: "OriginalSize", Type: model.Int()},
+			{Name: "N", Type: model.Int()},
+			{Name: "DiffN", Type: model.Int()},
+			{Name: "i", Type: model.Text()},
+		},
+	}
+
 	fontDescDef = model.Definition{
 		Name: "font_desc",
+		Wire: true, // a font file format: field names are protocol, never screen text
 		Fields: model.Fields{
 			{Name: "Ascent", Type: model.Int()},
 			{Name: "Descent", Type: model.Int()},
@@ -510,14 +532,7 @@ type fontBoxType struct {
 	Xmin, Ymin, Xmax, Ymax int
 }
 
-func (f *fontBoxType) Schema() []model.Field {
-	return []model.Field{
-		{Name: "Xmin", Type: model.Int()},
-		{Name: "Ymin", Type: model.Int()},
-		{Name: "Xmax", Type: model.Int()},
-		{Name: "Ymax", Type: model.Int()},
-	}
-}
+func (f *fontBoxType) Schema() []model.Field { return fontBoxDef.Fields }
 
 func (f *fontBoxType) Pointers() []any {
 	return []any{&f.Xmin, &f.Ymin, &f.Xmax, &f.Ymax}
@@ -621,18 +636,7 @@ type FontDescType struct {
 	MissingWidth int
 }
 
-func (f *FontDescType) Schema() []model.Field {
-	return []model.Field{
-		{Name: "Ascent", Type: model.Int()},
-		{Name: "Descent", Type: model.Int()},
-		{Name: "CapHeight", Type: model.Int()},
-		{Name: "Flags", Type: model.Int()},
-		{Name: "FontBBox", Type: model.Struct(&fontBoxDef)},
-		{Name: "ItalicAngle", Type: model.Float()},
-		{Name: "StemV", Type: model.Int()},
-		{Name: "MissingWidth", Type: model.Int()},
-	}
-}
+func (f *FontDescType) Schema() []model.Field { return fontDescDef.Fields }
 
 func (f *FontDescType) Pointers() []any {
 	return []any{&f.Ascent, &f.Descent, &f.CapHeight, &f.Flags, &f.FontBBox, &f.ItalicAngle, &f.StemV, &f.MissingWidth}
@@ -684,25 +688,7 @@ type fontDefType struct {
 	usedRunes    map[int]int   // Array of used runes
 }
 
-func (f *fontDefType) Schema() []model.Field {
-	return []model.Field{
-		{Name: "Tp", Type: model.Text()},
-		{Name: "Name", Type: model.Text()},
-		{Name: "Desc", Type: model.Struct(&fontDescDef)},
-		{Name: "Up", Type: model.Int()},
-		{Name: "Ut", Type: model.Int()},
-		{Name: "Cw", Type: model.IntSlice()},
-		{Name: "Enc", Type: model.Text()},
-		{Name: "Diff", Type: model.Text()},
-		{Name: "File", Type: model.Text()},
-		{Name: "Size1", Type: model.Int()},
-		{Name: "Size2", Type: model.Int()},
-		{Name: "OriginalSize", Type: model.Int()},
-		{Name: "N", Type: model.Int()},
-		{Name: "DiffN", Type: model.Int()},
-		{Name: "i", Type: model.Text()},
-	}
-}
+func (f *fontDefType) Schema() []model.Field { return fontDefDef.Fields }
 
 func (f *fontDefType) Pointers() []any {
 	return []any{&f.Tp, &f.Name, &f.Desc, &f.Up, &f.Ut, &f.Cw, &f.Enc, &f.Diff, &f.File, &f.Size1, &f.Size2, &f.OriginalSize, &f.N, &f.DiffN, &f.i}
@@ -759,4 +745,3 @@ func (f *fontDefType) DecodeFields(r model.FieldReader) {
 		f.i = v
 	}
 }
-

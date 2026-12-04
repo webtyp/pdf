@@ -1,19 +1,21 @@
 package main
 
 import (
+	"webtyp.com/disk"
 	"webtyp.com/font"
 	"webtyp.com/pdf"
 )
 
 func main() {
 	d := font.Declare("Roboto", "../../fpdf/fonts/")
-	tf, err := pdf.LoadDeclared(d)
+	tf, err := pdf.LoadDeclared(d, disk.Files{})
 	if err != nil {
 		panic(err)
 	}
 
 	doc := pdf.NewDocument(
 		tf,
+		disk.Files{},
 		pdf.WithLogger(func(args ...any) { /* … */ }),
 	)
 
@@ -25,7 +27,7 @@ func main() {
 	doc.AddPage()
 
 	// Header band — replaces the legacy 6-call sequence
-	doc.AddTable().
+	doc.Draw(pdf.Table().
 		Cols("auto", "60%", "auto").
 		Background(theme.Header).
 		BorderBottom(0.6, theme.Accent).
@@ -36,12 +38,12 @@ func main() {
 				pdf.Text("Subtitle — descriptive line").Size(9),
 			),
 			pdf.Text("2025-10-23").AlignRight().Color(theme.Gray),
-		).
-		Draw()
+		),
+	)
 
 	// Two-column block — replaces 14 CellAt calls + manual y+6/y+11/…
 	doc.AddHeader2("Section: Two-Column Block")
-	doc.AddTable().
+	doc.Draw(pdf.Table().
 		Cols("50%", "50%").
 		Row(
 			pdf.Cell(
@@ -55,11 +57,11 @@ func main() {
 				pdf.Text("first line"),
 				pdf.Text("second line"),
 			),
-		).
-		Draw()
+		),
+	)
 
 	// Signature block — replaces 2× DrawLineH + 2× DrawTextAt + 4× CellAt
-	doc.AddTable().
+	doc.Draw(pdf.Table().
 		Cols("50%", "50%").
 		KeepTogether().
 		Row(
@@ -73,16 +75,16 @@ func main() {
 				pdf.Text("Party B"),
 				pdf.Text("Date: ___/___/______"),
 			),
-		).
-		Draw()
+		),
+	)
 
 	// Pure-string data table (shorthand)
-	doc.AddTable().
+	doc.Draw(pdf.Table().
 		Cols("20%", "60%", "20%").
 		Row("Code", "Product", "Price").
 		Row("001", "Item A", "1299.99").
-		Row("002", "Item B", "349.99").
-		Draw()
+		Row("002", "Item B", "349.99"),
+	)
 
 	if err := doc.WritePdf("contract_layout.pdf"); err != nil {
 		panic(err)

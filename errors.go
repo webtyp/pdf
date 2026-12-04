@@ -4,7 +4,9 @@ import . "webtyp.com/fmt"
 
 var (
 	// ErrInvalidSpec reports a JSON payload that could not be decoded into DocumentSpec.
-	ErrInvalidSpec = Err("pdf", "invalid document spec")
+	ErrInvalidSpec = Err("invalid document spec")
 	// ErrUnknownBlockKind reports a BlockSpec whose kind is not supported by RenderJSON.
-	ErrUnknownBlockKind = Err("pdf", "unknown block kind")
+	ErrUnknownBlockKind = Err("unknown block kind")
+	// ErrImageNotFound reports an image path that is not in the document's files (the store given to NewDocument).
+	ErrImageNotFound = Err("image not found")
 )

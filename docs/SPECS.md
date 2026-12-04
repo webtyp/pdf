@@ -1,7 +1,7 @@
 # SPECS — TinyPDF Specifications
 
 ## 1. Font System
-- `LoadDeclared(font.Declaration)` replaces the legacy `LoadTypeface` string-based API.
+- `LoadDeclared(font.Declaration, files.Reader)` (`disk.Files{}` on a server, `fetch.Files{}` in a browser Worker) replaces the legacy `LoadTypeface` string-based API.
 - All font loading must occur via `webtyp.com/font` declarations, avoiding hardcoded string names in high-level calls.
 - The four faces are mandatory: `LoadDeclared` fails with an error naming the missing face and its path when any is absent.
 

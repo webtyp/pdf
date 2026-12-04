@@ -131,6 +131,41 @@ func (m *TableColSpec) Validate(action byte) error {
 	return model.ValidateFields(action, m)
 }
 
+type ImageRefSpec struct {
+	Path string
+}
+
+func (m *ImageRefSpec) ModelName() string { return "image_ref_spec" }
+
+func (m *ImageRefSpec) Wire() bool { return true }
+
+func (m *ImageRefSpec) Schema() []model.Field { return ImageRefSpecModel.Fields }
+
+func (m *ImageRefSpec) Pointers() []any { return []any{&m.Path} }
+
+func (m *ImageRefSpec) IsNil() bool { return m == nil }
+
+func (m *ImageRefSpec) EncodeFields(w model.FieldWriter) {
+	w.String("path", m.Path)
+}
+
+func (m *ImageRefSpec) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("path"); ok { m.Path = v }
+}
+
+type ImageRefSpecList []*ImageRefSpec
+
+func (s *ImageRefSpecList) Len() int             { return len(*s) }
+func (s *ImageRefSpecList) At(i int) model.Fielder { return (*s)[i] }
+func (s *ImageRefSpecList) Append() model.Fielder  { v := &ImageRefSpec{}; *s = append(*s, v); return v }
+func (s *ImageRefSpecList) IsNil() bool          { return s == nil }
+func (s *ImageRefSpecList) EncodeFields(_ model.FieldWriter) {}
+func (s *ImageRefSpecList) DecodeFields(_ model.FieldReader) {}
+
+func (m *ImageRefSpec) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
 type BlockSpec struct {
 	Kind string
 	Text string
@@ -141,6 +176,8 @@ type BlockSpec struct {
 	SpaceMm float64
 	Cols []TableColSpec
 	Rows []TableRowSpec
+	Columns int64
+	Images []ImageRefSpec
 }
 
 func (m *BlockSpec) ModelName() string { return "block_spec" }
@@ -149,7 +186,7 @@ func (m *BlockSpec) Wire() bool { return true }
 
 func (m *BlockSpec) Schema() []model.Field { return BlockSpecModel.Fields }
 
-func (m *BlockSpec) Pointers() []any { return []any{&m.Kind, &m.Text, &m.Bold, &m.Italic, &m.Align, &m.Size, &m.SpaceMm, &m.Cols, &m.Rows} }
+func (m *BlockSpec) Pointers() []any { return []any{&m.Kind, &m.Text, &m.Bold, &m.Italic, &m.Align, &m.Size, &m.SpaceMm, &m.Cols, &m.Rows, &m.Columns, &m.Images} }
 
 func (m *BlockSpec) IsNil() bool { return m == nil }
 
@@ -173,6 +210,15 @@ func (m *BlockSpec) EncodeFields(w model.FieldWriter) {
 		{
 			arr := w.Array("rows", len(m.Rows))
 			for _, x := range m.Rows {
+				arr.Object(&x)
+			}
+		}
+	}
+	if m.Columns != 0 { w.Int("columns", m.Columns) }
+	if len(m.Images) != 0 {
+		{
+			arr := w.Array("images", len(m.Images))
+			for _, x := range m.Images {
 				arr.Object(&x)
 			}
 		}
@@ -201,6 +247,14 @@ func (m *BlockSpec) DecodeFields(r model.FieldReader) {
 			arr.Object(i, &m.Rows[i])
 		}
 	}
+	if v, ok := r.Int("columns"); ok { m.Columns = v }
+	if arr, ok := r.Array("images"); ok {
+		n := arr.Len()
+		m.Images = make([]ImageRefSpec, n)
+		for i := 0; i < n; i++ {
+			arr.Object(i, &m.Images[i])
+		}
+	}
 }
 
 type BlockSpecList []*BlockSpec
@@ -217,7 +271,11 @@ func (m *BlockSpec) Validate(action byte) error {
 }
 
 type DocumentSpec struct {
+	HeaderImage string
+	HeaderImageWidthMm float64
 	HeaderLeft string
+	HeaderRight string
+	FooterCenter string
 	FooterPageTotalAlign string
 	Blocks []BlockSpec
 }
@@ -228,12 +286,16 @@ func (m *DocumentSpec) Wire() bool { return true }
 
 func (m *DocumentSpec) Schema() []model.Field { return DocumentSpecModel.Fields }
 
-func (m *DocumentSpec) Pointers() []any { return []any{&m.HeaderLeft, &m.FooterPageTotalAlign, &m.Blocks} }
+func (m *DocumentSpec) Pointers() []any { return []any{&m.HeaderImage, &m.HeaderImageWidthMm, &m.HeaderLeft, &m.HeaderRight, &m.FooterCenter, &m.FooterPageTotalAlign, &m.Blocks} }
 
 func (m *DocumentSpec) IsNil() bool { return m == nil }
 
 func (m *DocumentSpec) EncodeFields(w model.FieldWriter) {
+	if m.HeaderImage != "" { w.String("header_image", m.HeaderImage) }
+	if m.HeaderImageWidthMm != 0 { w.Float("header_image_width_mm", m.HeaderImageWidthMm) }
 	if m.HeaderLeft != "" { w.String("header_left", m.HeaderLeft) }
+	if m.HeaderRight != "" { w.String("header_right", m.HeaderRight) }
+	if m.FooterCenter != "" { w.String("footer_center", m.FooterCenter) }
 	if m.FooterPageTotalAlign != "" { w.String("footer_page_total_align", m.FooterPageTotalAlign) }
 		{
 			arr := w.Array("blocks", len(m.Blocks))
@@ -244,7 +306,11 @@ func (m *DocumentSpec) EncodeFields(w model.FieldWriter) {
 }
 
 func (m *DocumentSpec) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("header_image"); ok { m.HeaderImage = v }
+	if v, ok := r.Float("header_image_width_mm"); ok { m.HeaderImageWidthMm = v }
 	if v, ok := r.String("header_left"); ok { m.HeaderLeft = v }
+	if v, ok := r.String("header_right"); ok { m.HeaderRight = v }
+	if v, ok := r.String("footer_center"); ok { m.FooterCenter = v }
 	if v, ok := r.String("footer_page_total_align"); ok { m.FooterPageTotalAlign = v }
 	if arr, ok := r.Array("blocks"); ok {
 		n := arr.Len()

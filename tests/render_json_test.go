@@ -5,15 +5,16 @@ import (
 	"testing"
 
 	"webtyp.com/context"
+	"webtyp.com/disk"
 	"webtyp.com/files/mem"
 	"webtyp.com/font"
 	"webtyp.com/js"
 	"webtyp.com/pdf"
 )
 
-func loadTestTypeface(t *testing.T) pdf.Typeface {
+func loadTestTypeface(t testing.TB) pdf.Typeface {
 	t.Helper()
-	tf, err := pdf.LoadDeclared(font.Declare(font.Family("Roboto"), fontDir))
+	tf, err := pdf.LoadDeclared(font.Declare(font.Family("Roboto"), fontDir), disk.Files{})
 	if err != nil {
 		t.Fatalf("loading typeface: %v", err)
 	}
@@ -38,7 +39,7 @@ func TestRenderJSON_ValidDocument(t *testing.T) {
 		]
 	}`)
 
-	out, err := pdf.RenderJSON(spec, tf, pdf.WithFiles(mem.New()))
+	out, err := pdf.RenderJSON(spec, tf, mem.New())
 	if err != nil {
 		t.Fatalf("RenderJSON failed: %v", err)
 	}
@@ -49,10 +50,10 @@ func TestRenderJSON_ValidDocument(t *testing.T) {
 
 func TestRenderJSON_InvalidJSON(t *testing.T) {
 	tf := loadTestTypeface(t)
-	if _, err := pdf.RenderJSON([]byte(`{broken`), tf); err == nil {
+	if _, err := pdf.RenderJSON([]byte(`{broken`), tf, mem.New()); err == nil {
 		t.Fatal("expected error for malformed JSON, got nil")
 	}
-	if _, err := pdf.RenderJSON(nil, tf); err == nil {
+	if _, err := pdf.RenderJSON(nil, tf, mem.New()); err == nil {
 		t.Fatal("expected error for empty JSON, got nil")
 	}
 }
@@ -60,14 +61,14 @@ func TestRenderJSON_InvalidJSON(t *testing.T) {
 func TestRenderJSON_UnknownBlockKind(t *testing.T) {
 	tf := loadTestTypeface(t)
 	spec := []byte(`{"blocks": [{"kind": "video", "text": "nope"}]}`)
-	if _, err := pdf.RenderJSON(spec, tf); err == nil {
+	if _, err := pdf.RenderJSON(spec, tf, mem.New()); err == nil {
 		t.Fatal("expected error for unknown block kind, got nil")
 	}
 }
 
 func TestWorkerHandler_ReturnsPDFBytes(t *testing.T) {
 	tf := loadTestTypeface(t)
-	h := pdf.NewWorkerHandler(tf, pdf.WithFiles(mem.New()))
+	h := pdf.NewWorkerHandler(tf, mem.New())
 	spec := []byte(`{"blocks": [{"kind": "h1", "text": "Worker PDF"}]}`)
 	reply, err := h.OnMessage(context.Background(), &js.Message{Data: spec})
 	if err != nil {
