@@ -22,7 +22,7 @@ require webtyp.com/files v0.0.4
 require (
 	webtyp.com/context v0.0.23
 	webtyp.com/disk v0.1.0
-	webtyp.com/js v0.1.6
+	webtyp.com/js v0.1.11
 	webtyp.com/opfs v0.1.5
 	webtyp.com/tinygo v1.0.2
 )
