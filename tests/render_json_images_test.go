@@ -13,7 +13,7 @@ import (
 )
 
 // photoFiles returns a file store holding n JPEG photos named photo-1.jpg … photo-n.jpg and a logo.jpg,
-// the way the page leaves them in pdf.ImagesFolder for the browser Worker.
+// the way the page leaves them in document.AttachmentsFolder for the browser Worker.
 func photoFiles(t testing.TB, n int) *mem.Files {
 	t.Helper()
 	img := image.NewRGBA(image.Rect(0, 0, 40, 30))

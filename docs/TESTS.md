@@ -29,6 +29,7 @@
 | [TestRenderJSON_HeaderImageOnEveryPage](../tests/render_json_images_test.go) | the logo is written once and drawn on every page; the footer line too |
 | [TestRenderJSON_MissingImageNamesIt](../tests/render_json_images_test.go) | a missing image is an error that names it |
 | [TestRenderJSON_ImageGridNeedsColumns](../tests/render_json_images_test.go) | an image grid without columns is refused |
-| [TestRenderer_NewestWaitingDocumentWins](../frontend/renderer_test.go) | while the Worker draws, only the newest waiting document is sent next |
+| [TestEngine_NewestWaitingDocumentWins](../frontend/renderer_test.go) | while the Worker draws, only the newest waiting document is sent next |
 | [TestDraw_UnsupportedRowArgumentReachesTheDocument](../tests/draw_test.go) | `doc.Draw(pdf.Table().Row(42))` leaves an error on the document (`doc.Err() != nil`) |
 | [TestDraw_ChainsTextAndTable](../tests/draw_test.go) | `doc.Draw(pdf.Text(…)).Draw(pdf.Table()…)` draws both with no error |
+| [TestPDFEngineConformance](../tests/engine_conformance_test.go) | `pdf.NewEngine` passes `document/conformance` for FixedCopy on Letter and A4 |

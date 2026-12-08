@@ -1,72 +1,92 @@
-// Package frontend is the page side of webtyp.com/pdf: it hands documents to the PDF Worker that sitec builds
-// from pdf/webworker, and gets each finished PDF back.
+// Package frontend is the browser side of webtyp.com/pdf: it implements document.Engine by handing
+// documents to the PDF Web Worker that sitec builds from pdf/webworker, and returning each finished PDF.
 package frontend
 
 import (
+	"webtyp.com/document"
 	"webtyp.com/js"
 	"webtyp.com/json"
-	"webtyp.com/pdf"
 )
 
 // WorkerScript is the script sitec builds from pdf/webworker for every app that reaches webtyp.com/pdf.
 const WorkerScript = "/pdf.worker.js"
 
-// Renderer sends documents from the page to the PDF Worker and hands back each finished PDF. While one
-// document is being drawn, a newer one waits and replaces any older one still waiting: typing fast never
-// queues stale previews, and the last change is always drawn.
-//
-//	r := frontend.NewRenderer(func(doc []byte, err error) { viewer.Show(doc) })
-//	r.Render(&pdf.DocumentSpec{Blocks: blocks}) // on every change
-//	defer r.Close()
-type Renderer struct {
-	post    func(data []byte) // sends to the Worker
-	stop    func()            // terminates the Worker
-	done    func(doc []byte, err error)
+// Engine is the browser document.Engine backed by the PDF Web Worker. While one document is being drawn,
+// a newer Render call waits and replaces any older waiting one so fast edits never queue stale previews.
+type Engine struct {
+	post    func(data []byte)
+	stop    func()
 	busy    bool
-	waiting *pdf.DocumentSpec
+	active  func(document.Rendered, error)
+	waiting *document.Doc
+	waitCb  func(document.Rendered, error)
 }
 
-// NewRenderer starts the PDF Worker. done receives every PDF, or the error the Worker returned.
-func NewRenderer(done func(doc []byte, err error)) *Renderer {
-	r := &Renderer{done: done}
-	w := js.NewWorker(WorkerScript, r.reply)
-	r.post = func(data []byte) { w.Post(&js.Message{Data: data}) }
-	r.stop = w.Terminate
-	return r
+// NewEngine returns a browser document.Engine that starts the PDF Web Worker lazily on the first Render.
+func NewEngine() *Engine {
+	return &Engine{}
 }
 
-// Render asks for spec to be drawn. If a document is being drawn now, spec waits; a later Render
-// replaces it before it is sent.
-func (r *Renderer) Render(spec *pdf.DocumentSpec) {
-	if r.busy {
-		r.waiting = spec
+// Supports reports true for FixedCopy documents on Letter or A4 paper.
+func (e *Engine) Supports(keeps document.Retention, paper document.Paper) bool {
+	return keeps == document.FixedCopy && (paper == document.Letter || paper == document.A4)
+}
+
+// Render sends doc to the PDF Web Worker and invokes done with the finished PDF.
+func (e *Engine) Render(doc *document.Doc, done func(document.Rendered, error)) {
+	if doc == nil {
+		done(document.Rendered{}, document.ErrInvalidDoc)
 		return
 	}
-	r.send(spec)
+	if e.post == nil {
+		w := js.NewWorker(WorkerScript, e.reply)
+		e.post = func(data []byte) { w.Post(&js.Message{Data: data}) }
+		e.stop = w.Terminate
+	}
+	if e.busy {
+		e.waiting = doc
+		e.waitCb = done
+		return
+	}
+	e.send(doc, done)
 }
 
-// Close stops the Worker. The Renderer cannot be used after it.
-func (r *Renderer) Close() { r.stop() }
+// Close stops the PDF Web Worker if it was started.
+func (e *Engine) Close() {
+	if e.stop != nil {
+		e.stop()
+		e.stop = nil
+		e.post = nil
+	}
+}
 
-func (r *Renderer) send(spec *pdf.DocumentSpec) {
+func (e *Engine) send(doc *document.Doc, done func(document.Rendered, error)) {
 	var data []byte
-	if err := json.Encode(spec, &data); err != nil {
-		r.done(nil, err)
+	if err := json.Encode(doc, &data); err != nil {
+		done(document.Rendered{}, err)
 		return
 	}
-	r.busy = true
-	r.post(data)
+	e.busy = true
+	e.active = done
+	e.post(data)
 }
 
-func (r *Renderer) reply(msg *js.Message, err error) {
-	r.busy = false
-	if next := r.waiting; next != nil {
-		r.waiting = nil
-		r.send(next)
+func (e *Engine) reply(msg *js.Message, err error) {
+	done := e.active
+	e.active = nil
+	e.busy = false
+	if next := e.waiting; next != nil {
+		nextCb := e.waitCb
+		e.waiting = nil
+		e.waitCb = nil
+		e.send(next, nextCb)
+	}
+	if done == nil {
+		return
 	}
 	if err != nil {
-		r.done(nil, err)
+		done(document.Rendered{}, err)
 		return
 	}
-	r.done(msg.Data, nil)
+	done(document.Rendered{Format: document.FormatPDF, Bytes: msg.Data}, nil)
 }

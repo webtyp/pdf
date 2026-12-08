@@ -3,7 +3,6 @@ package fpdf
 import (
 	"io"
 	"path"
-	"path/filepath"
 	"sort"
 
 	. "webtyp.com/fmt"
@@ -369,7 +368,7 @@ func (f *Fpdf) addFont(familyStr, styleStr, fileStr string) {
 	var err error
 	// If fileStr is already an absolute path, use it directly
 	// Otherwise, join it with the fonts path
-	if !filepath.IsAbs(fileStr) {
+	if !path.IsAbs(fileStr) {
 		fileStr = path.Join(f.fontsPath, fileStr)
 	}
 	Type := "UTF8"

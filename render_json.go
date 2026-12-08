@@ -3,27 +3,11 @@ package pdf
 import (
 	"bytes"
 
+	"webtyp.com/document"
 	"webtyp.com/files"
 	. "webtyp.com/fmt"
 	"webtyp.com/json"
 )
-
-// Supported BlockSpec.Kind values for RenderJSON.
-const (
-	BlockKindPage      = "page"
-	BlockKindH1        = "h1"
-	BlockKindH2        = "h2"
-	BlockKindH3        = "h3"
-	BlockKindText      = "text"
-	BlockKindSpace     = "space"
-	BlockKindSeparator = "separator"
-	BlockKindTable     = "table"
-	BlockKindImageGrid = "image_grid"
-)
-
-// ImagesFolder is the OPFS folder the browser's PDF Worker reads images from: the page writes a photo
-// there (opfs.Open(pdf.ImagesFolder)) and names it in an image_grid block or in header_image.
-const ImagesFolder = "pdf-images"
 
 // defaultHeaderImageWidthMm is the logo's width when header_image_width_mm is not given.
 const defaultHeaderImageWidthMm = 30
@@ -31,26 +15,26 @@ const defaultHeaderImageWidthMm = 30
 // imageGridGapMm is the space left between two images of an image_grid, in mm.
 const imageGridGapMm = 2
 
-// Supported text alignment values in BlockSpec.Align and TableCellSpec.Align.
-const (
-	AlignLeft    = "L"
-	AlignCenter  = "C"
-	AlignRight   = "R"
-	AlignJustify = "J"
-)
-
-// RenderJSON decodes a DocumentSpec JSON payload using webtyp/json (zero reflection)
+// RenderJSON decodes a document.Doc JSON payload using webtyp/json (zero reflection)
 // and renders the PDF bytes using the flow-first Document engine.
 func RenderJSON(specJSON []byte, tf Typeface, store files.ReadWriter, opts ...Option) ([]byte, error) {
 	if len(bytes.TrimSpace(specJSON)) == 0 {
 		return nil, ErrInvalidSpec
 	}
-	var spec DocumentSpec
+	var spec document.Doc
 	if err := json.Decode(specJSON, &spec); err != nil {
 		return nil, Err(ErrInvalidSpec, err)
 	}
+	return RenderDoc(&spec, tf, store, opts...)
+}
 
-	doc := NewDocument(tf, store, opts...)
+// RenderDoc renders a declarative document.Doc into PDF bytes.
+func RenderDoc(spec *document.Doc, tf Typeface, store files.ReadWriter, opts ...Option) ([]byte, error) {
+	if spec == nil {
+		return nil, document.ErrInvalidDoc
+	}
+	allOpts := paperOptions(spec.Paper, opts)
+	doc := NewDocument(tf, store, allOpts...)
 	if spec.HeaderImage != "" || spec.HeaderLeft != "" || spec.HeaderRight != "" {
 		ph := doc.SetPageHeader().SetLeftText(spec.HeaderLeft).SetRightText(spec.HeaderRight)
 		if spec.HeaderImage != "" {
@@ -83,33 +67,33 @@ func RenderJSON(specJSON []byte, tf Typeface, store files.ReadWriter, opts ...Op
 	for i := range spec.Blocks {
 		b := &spec.Blocks[i]
 		switch b.Kind {
-		case BlockKindPage:
+		case document.BlockKindPage:
 			doc.AddPage()
 			hasPage = true
-		case BlockKindH1:
+		case document.BlockKindH1:
 			ensurePage()
 			doc.AddHeader1(b.Text)
-		case BlockKindH2:
+		case document.BlockKindH2:
 			ensurePage()
 			doc.AddHeader2(b.Text)
-		case BlockKindH3:
+		case document.BlockKindH3:
 			ensurePage()
 			doc.AddHeader3(b.Text)
-		case BlockKindText:
+		case document.BlockKindText:
 			ensurePage()
 			el := Text(b.Text)
 			applyTextStyle(el, b.Bold, b.Italic, b.Size, b.Align)
 			doc.Draw(el)
-		case BlockKindSpace:
+		case document.BlockKindSpace:
 			ensurePage()
 			doc.AddSpace(b.SpaceMm)
-		case BlockKindSeparator:
+		case document.BlockKindSeparator:
 			ensurePage()
 			doc.AddSeparator()
-		case BlockKindTable:
+		case document.BlockKindTable:
 			ensurePage()
 			renderTableBlock(doc, b)
-		case BlockKindImageGrid:
+		case document.BlockKindImageGrid:
 			ensurePage()
 			if err := renderImageGrid(doc, b); err != nil {
 				return nil, err
@@ -130,6 +114,52 @@ func RenderJSON(specJSON []byte, tf Typeface, store files.ReadWriter, opts ...Op
 	return buf.Bytes(), nil
 }
 
+// Engine renders document.Doc values directly into PDF bytes on the current runtime (server, CLI, or tests).
+// In the browser, use webtyp.com/pdf/frontend.NewEngine so rendering runs in the PDF Web Worker.
+type Engine struct {
+	tf    Typeface
+	store files.ReadWriter
+	opts  []Option
+}
+
+// NewEngine returns an in-process document.Engine backed by webtyp/pdf.
+func NewEngine(tf Typeface, store files.ReadWriter, opts ...Option) *Engine {
+	return &Engine{tf: tf, store: store, opts: opts}
+}
+
+// Supports reports true for FixedCopy documents on Letter or A4 paper.
+func (e *Engine) Supports(keeps document.Retention, paper document.Paper) bool {
+	return keeps == document.FixedCopy && (paper == document.Letter || paper == document.A4)
+}
+
+// Render converts doc into PDF bytes and delivers them to done.
+func (e *Engine) Render(doc *document.Doc, done func(document.Rendered, error)) {
+	data, err := RenderDoc(doc, e.tf, e.store, e.opts...)
+	if err != nil {
+		done(document.Rendered{}, err)
+		return
+	}
+	done(document.Rendered{Format: document.FormatPDF, Bytes: data}, nil)
+}
+
+func paperOptions(paper string, base []Option) []Option {
+	var size Option
+	switch paper {
+	case document.Letter:
+		size = WithPageSize(215.9, 279.4, "mm")
+	case document.A4:
+		size = WithPageSize(210, 297, "mm")
+	case document.Roll80mm:
+		size = WithPageSize(80, 297, "mm")
+	default:
+		return base
+	}
+	out := make([]Option, 0, len(base)+1)
+	out = append(out, size)
+	out = append(out, base...)
+	return out
+}
+
 func applyTextStyle(el *TextElement, bold, italic bool, size float64, align string) {
 	if bold {
 		el.Bold()
@@ -141,18 +171,18 @@ func applyTextStyle(el *TextElement, bold, italic bool, size float64, align stri
 		el.Size(size)
 	}
 	switch align {
-	case AlignCenter:
+	case document.AlignCenter:
 		el.AlignCenter()
-	case AlignRight:
+	case document.AlignRight:
 		el.AlignRight()
-	case AlignJustify:
+	case document.AlignJustify:
 		el.Justify()
 	default:
 		el.AlignLeft()
 	}
 }
 
-func renderTableBlock(doc *Document, b *BlockSpec) {
+func renderTableBlock(doc *Document, b *document.Block) {
 	tbl := Table()
 	if len(b.Cols) > 0 {
 		widths := make([]string, len(b.Cols))
@@ -175,7 +205,7 @@ func renderTableBlock(doc *Document, b *BlockSpec) {
 
 // renderImageGrid draws b.Images left to right, b.Columns per row, each as wide as its column minus a
 // small gap; a row that does not fit moves to the next page whole (the table does it).
-func renderImageGrid(doc *Document, b *BlockSpec) error {
+func renderImageGrid(doc *Document, b *document.Block) error {
 	if b.Columns < 1 {
 		return Err(ErrInvalidSpec, "image grid without columns")
 	}

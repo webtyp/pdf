@@ -3,6 +3,7 @@
 package main
 
 import (
+	"webtyp.com/document"
 	"webtyp.com/fetch"
 	"webtyp.com/font"
 	"webtyp.com/js"
@@ -15,7 +16,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	images, err := opfs.Open(pdf.ImagesFolder)
+	images, err := opfs.Open(document.AttachmentsFolder)
 	if err != nil {
 		panic(err)
 	}
