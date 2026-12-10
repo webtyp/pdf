@@ -26,6 +26,7 @@
 | [TestWebWorker_CompilesWithTinyGo](../tests/webworker_build_test.go) | WebWorker_CompilesWithTinyGo |
 | [TestWorkerHandler_ReturnsPDFBytes](../tests/render_json_test.go) | `NewWorkerHandler` renders PDF bytes for `js.ServeWorker` |
 | [TestRenderJSON_ImageGridDrawsEveryImage](../tests/render_json_images_test.go) | every image of the grid is in the PDF |
+| [TestRenderDoc_FilesTravelWithTheDocument](../tests/render_json_images_test.go) | the photos and logo a document brings (`Doc.Files`) are drawn from an empty store |
 | [TestRenderJSON_HeaderImageOnEveryPage](../tests/render_json_images_test.go) | the logo is written once and drawn on every page; the footer line too |
 | [TestRenderJSON_MissingImageNamesIt](../tests/render_json_images_test.go) | a missing image is an error that names it |
 | [TestRenderJSON_ImageGridNeedsColumns](../tests/render_json_images_test.go) | an image grid without columns is refused |

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"webtyp.com/document"
 	"webtyp.com/files/mem"
 	"webtyp.com/pdf"
 )
@@ -91,5 +92,29 @@ func TestRenderJSON_ImageGridNeedsColumns(t *testing.T) {
 	spec := []byte(`{"blocks": [{"kind": "image_grid", "images": [{"path": "photo-1.jpg"}]}]}`)
 	if _, err := pdf.RenderJSON(spec, tf, photoFiles(t, 1)); err == nil {
 		t.Fatal("image_grid without columns: err = nil, want ErrInvalidSpec")
+	}
+}
+
+// A document that brings its photos (document.Doc.Files) draws them from an empty store: the page never writes the
+// Worker's file store itself.
+func TestRenderDoc_FilesTravelWithTheDocument(t *testing.T) {
+	tf := loadTestTypeface(t)
+	src := photoFiles(t, 2)
+	photo, err := src.ReadFile("photo-1.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := &document.Doc{
+		HeaderImage: "logo.jpg",
+		Blocks: []document.Block{{Kind: document.BlockKindImageGrid, Columns: 2,
+			Images: []document.ImageRef{{Path: "v/1.jpg"}, {Path: "v/2.jpg"}}}},
+		Files: []document.DocFile{{Path: "logo.jpg", Data: photo}, {Path: "v/1.jpg", Data: photo}, {Path: "v/2.jpg", Data: photo}},
+	}
+	out, err := pdf.RenderDoc(spec, tf, mem.New())
+	if err != nil {
+		t.Fatalf("RenderDoc: %v", err)
+	}
+	if got := imagesInPDF(out); got != 3 {
+		t.Fatalf("images in PDF = %d, want 3 (logo and two photos)", got)
 	}
 }

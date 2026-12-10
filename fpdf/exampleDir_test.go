@@ -36,8 +36,8 @@ func NewDocPdfTest(options ...any) *fpdf.Fpdf {
 	pdf := fpdf.New(options...)
 	pdf.SetCompression(false)
 	pdf.SetCatalogSort(true)
-	pdf.SetCreationDate(time.Date(2000, 1, 1, 0, 0, 0))
-	pdf.SetModificationDate(time.Date(2000, 1, 1, 0, 0, 0))
+	pdf.SetCreationDate(time.DateUTC(2000, 1, 1, 0, 0, 0))
+	pdf.SetModificationDate(time.DateUTC(2000, 1, 1, 0, 0, 0))
 
 	return pdf
 }

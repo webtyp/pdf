@@ -33,6 +33,12 @@ func RenderDoc(spec *document.Doc, tf Typeface, store files.ReadWriter, opts ...
 	if spec == nil {
 		return nil, document.ErrInvalidDoc
 	}
+	// The files the document brings (its photos, the letterhead's logo) go to the store first: the blocks name them by path.
+	for i := range spec.Files {
+		if err := store.WriteFile(spec.Files[i].Path, spec.Files[i].Data); err != nil {
+			return nil, err
+		}
+	}
 	allOpts := paperOptions(spec.Paper, opts)
 	doc := NewDocument(tf, store, allOpts...)
 	if spec.HeaderImage != "" || spec.HeaderLeft != "" || spec.HeaderRight != "" {

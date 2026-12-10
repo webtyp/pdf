@@ -8,7 +8,8 @@ import (
 	"webtyp.com/json"
 )
 
-// WorkerScript is the script sitec builds from pdf/webworker for every app that reaches webtyp.com/pdf.
+// WorkerScript is the script sitec builds from pdf/webworker for every app that reaches the webtyp.com/pdf module
+// (importing this package is enough).
 const WorkerScript = "/pdf.worker.js"
 
 // Engine is the browser document.Engine backed by the PDF Web Worker. While one document is being drawn,

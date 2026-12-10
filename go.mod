@@ -6,18 +6,18 @@ require (
 	webtyp.com/color v0.1.2
 	webtyp.com/context v0.0.23
 	webtyp.com/disk v0.1.3
-	webtyp.com/document v0.0.2
+	webtyp.com/document v0.0.3
 	webtyp.com/fetch v0.1.34
 	webtyp.com/files v0.0.4
 	webtyp.com/fmt v1.0.5
 	webtyp.com/font v0.0.5
 	webtyp.com/js v0.1.12
 	webtyp.com/json v0.5.40
-	webtyp.com/model v0.2.31
+	webtyp.com/model v0.2.34
 	webtyp.com/opfs v0.1.5
-	webtyp.com/time v0.6.2
+	webtyp.com/time v0.6.8
 	webtyp.com/tinygo v1.0.2
-	webtyp.com/unixid v0.3.1
+	webtyp.com/unixid v0.3.6
 )
 
 require (

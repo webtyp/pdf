@@ -44,7 +44,7 @@ y GIF no se soportará). La única etiqueta es la de `webworker/main.go`, que el
 
 - `definition.go` declares `DocumentSpecModel`, `BlockSpecModel`, `TableColSpecModel`, `TableRowSpecModel`, and `TableCellSpecModel` with `Wire: true`; `definitionc` generates `definition_gen.go` (zero reflection via `webtyp/json`).
 - `RenderJSON(specJSON []byte, tf Typeface, store files.ReadWriter, opts ...Option) ([]byte, error)` decodes a spec and renders `%PDF-` bytes in memory via `Document.OutputTo`.
-- `NewWorkerHandler(tf Typeface, store files.ReadWriter, opts ...Option) js.WebWorkerHandler` bridges `RenderJSON` to `js.ServeWorker` in `webworker/main.go` (`//go:build wasm && tinygo`): every app whose build reaches `webtyp.com/pdf` gets `/pdf.wasm` + `/pdf.worker.js` from `sitec` without writing anything (`tests/webworker_build_test.go` compiles it with TinyGo).
+- `NewWorkerHandler(tf Typeface, store files.ReadWriter, opts ...Option) js.WebWorkerHandler` bridges `RenderJSON` to `js.ServeWorker` in `webworker/main.go` (`//go:build wasm && tinygo`): every app whose build reaches a package of the `webtyp.com/pdf` module (`pdf/frontend` is enough) gets `/pdf.wasm` + `/pdf.worker.js` from `sitec` without writing anything (`tests/webworker_build_test.go` compiles it with TinyGo).
 - Measured TinyGo WASM Worker size (`tinygo build -target wasm -opt=z -no-debug`): **759 KB** raw (**287 KB** gzip), loaded lazily on demand.
 
 ## Fotos y logo en el Worker (`image_grid`, `header_image`)
