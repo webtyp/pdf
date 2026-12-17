@@ -1,6 +1,7 @@
 package frontend
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -11,9 +12,9 @@ import (
 func TestEngine_NewestWaitingDocumentWins(t *testing.T) {
 	var sent []string
 	var got []string
-	e := &Engine{
-		post: func(data []byte) { sent = append(sent, string(data)) },
-	}
+	e := &Engine{start: func(func(*js.Message, error)) (func([]byte), func()) {
+		return func(data []byte) { sent = append(sent, string(data)) }, func() {}
+	}}
 	collect := func(out document.Rendered, err error) {
 		if err != nil {
 			t.Fatalf("unexpected err: %v", err)
@@ -43,5 +44,31 @@ func TestEngine_NewestWaitingDocumentWins(t *testing.T) {
 	e.Render(&document.Doc{HeaderLeft: "d"}, collect) // idle again: sent at once
 	if len(sent) != 3 {
 		t.Fatalf("Render when idle did not send: %d documents sent, want 3", len(sent))
+	}
+}
+
+func TestEngine_WorkerErrorReachesTheCallerAndTheNextRenderStartsAFreshWorker(t *testing.T) {
+	started, stopped := 0, 0
+	var reply func(*js.Message, error)
+	e := &Engine{start: func(onReply func(*js.Message, error)) (func([]byte), func()) {
+		started++
+		reply = onReply
+		return func([]byte) {}, func() { stopped++ }
+	}}
+	var got []error
+	collect := func(_ document.Rendered, err error) { got = append(got, err) }
+	e.Render(&document.Doc{HeaderLeft: "a"}, collect)
+	e.Render(&document.Doc{HeaderLeft: "b"}, collect) // waits behind a
+	crash := errors.New("/pdf.worker.js stopped: panic: font Roboto not found")
+	reply(nil, crash)
+	if len(got) != 1 || got[0] != crash {
+		t.Fatalf("errors handed back = %v, want the Worker's error for a", got)
+	}
+	if stopped != 1 || started != 2 {
+		t.Fatalf("after the error: started %d, stopped %d; want the broken Worker stopped and b sent to a new one", started, stopped)
+	}
+	reply(&js.Message{Data: []byte("pdf-b")}, nil)
+	if len(got) != 2 || got[1] != nil {
+		t.Fatalf("b answered with %v, want its PDF", got)
 	}
 }

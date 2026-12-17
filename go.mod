@@ -10,8 +10,8 @@ require (
 	webtyp.com/fetch v0.1.34
 	webtyp.com/files v0.0.4
 	webtyp.com/fmt v1.0.5
-	webtyp.com/font v0.0.5
-	webtyp.com/js v0.1.12
+	webtyp.com/font v0.0.8
+	webtyp.com/js v0.1.13
 	webtyp.com/json v0.5.40
 	webtyp.com/model v0.2.34
 	webtyp.com/opfs v0.1.5

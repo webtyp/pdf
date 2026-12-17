@@ -30,7 +30,7 @@ type imageEntry struct {
 // LoadDeclared loads the four faces named by the font.Declaration from where: disk.Files{} on a server,
 // fetch.Files{} in a browser Worker (the site serves the fonts). The .ttf extension is appended by this package.
 //
-//	tf, err := pdf.LoadDeclared(font.Declare("Roboto", "/fonts/"), fetch.Files{})
+//	tf, err := pdf.LoadDeclared(font.Declare("Roboto", "/"), fetch.Files{})
 func LoadDeclared(d font.Declaration, from files.Reader) (Typeface, error) {
 	dir := d.Dir()
 	if dir != "" && dir[len(dir)-1] != '/' {

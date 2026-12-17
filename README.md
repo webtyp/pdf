@@ -46,7 +46,7 @@ See `examples/contract_layout/main.go` for a full example.
 
 ## Browser: photos, logo and live preview
 
-The PDF is drawn in the Web Worker `/pdf.worker.js` (built by `sitec` from [webworker/main.go](webworker/main.go)).
+The PDF is drawn in the Web Worker `/pdf.worker.js` (built by `sitec` from [webworker/main.go](webworker/main.go)). It draws with the family the app declares in its `Fonts()` (`font.Declare("<Family>", "<folder>")`): `sitec` copies those faces to the site root and links the family into `pdf.wasm` (`font.AppFamily`). An app that prints PDFs declares `Fonts()`; without it, or with a face missing, every document is answered with the error (`ErrNoAppFonts`, or the missing file) and the page shows it.
 The page never sends image bytes: it writes each image to the OPFS folder `pdf.ImagesFolder`, and the document names
 it by path. `frontend.Renderer` (`webtyp.com/pdf/frontend`, browser only) draws the newest document only: while one is
 being drawn, later ones replace each other.

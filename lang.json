@@ -13,6 +13,7 @@
     "in WASM": ["en WASM", "在 WASM 中", "WASM में", "في WASM", "em WASM", "dans WASM", "in WASM", "в WASM"],
     "invalid": ["no válido", "无效", "अमान्य", "غير صالح", "inválido", "non valide", "ungültig", "недопустимо"],
     "invalid document spec": ["especificación de documento no válida", "文档规格无效", "अमान्य दस्तावेज़ विनिर्देश", "مواصفات مستند غير صالحة", "especificação de documento inválida", "spécification de document non valide", "ungültige Dokumentbeschreibung", "недопустимое описание документа"],
+    "the app declares no fonts": ["la app no declara fuentes", "应用未声明字体", "ऐप कोई फ़ॉन्ट घोषित नहीं करता", "التطبيق لا يعلن أي خطوط", "o app não declara fontes", "l’application ne déclare aucune police", "die App deklariert keine Schriften", "приложение не объявляет шрифты"],
     "unknown block kind": ["tipo de bloque desconocido", "未知的块类型", "अज्ञात ब्लॉक प्रकार", "نوع كتلة غير معروف", "tipo de bloco desconhecido", "type de bloc inconnu", "unbekannte Blockart", "неизвестный тип блока"],
     "unsupported": ["no soportado", "不支持", "असमर्थित", "غير مدعوم", "não suportado", "non pris en charge", "nicht unterstützt", "не поддерживается"]
   }
