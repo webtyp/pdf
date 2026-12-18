@@ -6,6 +6,7 @@ import (
 	"webtyp.com/files"
 	"webtyp.com/time"
 
+	stdfmt "fmt"
 	"webtyp.com/fmt"
 
 	fpdf "webtyp.com/pdf/fpdf"
@@ -122,9 +123,9 @@ func Summary(err error, fileStr string) {
 			fileStr = relPath
 		}
 		fileStr = filepath.ToSlash(fileStr)
-		fmt.Printf("Successfully generated %s\n", fileStr)
+		stdfmt.Printf("Successfully generated %s\n", fileStr)
 	} else {
-		fmt.Println(err)
+		stdfmt.Println(err)
 	}
 }
 
@@ -145,9 +146,9 @@ func SummaryCompare(err error, fileStr string) {
 			fileStr = relPath
 		}
 		fileStr = filepath.ToSlash(fileStr)
-		fmt.Printf("Successfully generated %s\n", fileStr)
+		stdfmt.Printf("Successfully generated %s\n", fileStr)
 	} else {
-		fmt.Println(err)
+		stdfmt.Println(err)
 	}
 }
 
