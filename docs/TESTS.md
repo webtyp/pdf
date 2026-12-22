@@ -23,7 +23,6 @@
 | [TestRenderJSON_UnknownBlockKind](../tests/render_json_test.go) | Unsupported block kind returns `ErrUnknownBlockKind` |
 | [TestRenderJSON_ValidDocument](../tests/render_json_test.go) | Typed JSON spec renders a valid `%PDF-` document |
 | [TestTable](../tests/table_test.go) | Table layout renders columns and rows |
-| [TestWebWorker_CompilesWithTinyGo](../tests/webworker_build_test.go) | WebWorker_CompilesWithTinyGo |
 | [TestWorkerHandler_ReturnsPDFBytes](../tests/render_json_test.go) | `NewWorkerHandler` renders PDF bytes for `js.ServeWorker` |
 | [TestRenderJSON_ImageGridDrawsEveryImage](../tests/render_json_images_test.go) | every image of the grid is in the PDF |
 | [TestRenderDoc_FilesTravelWithTheDocument](../tests/render_json_images_test.go) | the photos and logo a document brings (`Doc.Files`) are drawn from an empty store |
@@ -35,3 +34,5 @@
 | [TestDraw_UnsupportedRowArgumentReachesTheDocument](../tests/draw_test.go) | `doc.Draw(pdf.Table().Row(42))` leaves an error on the document (`doc.Err() != nil`) |
 | [TestDraw_ChainsTextAndTable](../tests/draw_test.go) | `doc.Draw(pdf.Text(…)).Draw(pdf.Table()…)` draws both with no error |
 | [TestPDFEngineConformance](../tests/engine_conformance_test.go) | `pdf.NewEngine` passes `document/conformance` for FixedCopy on Letter and A4 |
+
+`tests/browser/` is a module of its own (GOPUSH_GATES D7): `TestPDFEngineConformance_InThePage` runs the same `document/conformance` suite against the real PDF Web Worker in Chrome through `pdf/frontend`.
