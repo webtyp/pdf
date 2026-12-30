@@ -34,5 +34,6 @@
 | [TestDraw_UnsupportedRowArgumentReachesTheDocument](../tests/draw_test.go) | `doc.Draw(pdf.Table().Row(42))` leaves an error on the document (`doc.Err() != nil`) |
 | [TestDraw_ChainsTextAndTable](../tests/draw_test.go) | `doc.Draw(pdf.Text(…)).Draw(pdf.Table()…)` draws both with no error |
 | [TestPDFEngineConformance](../tests/engine_conformance_test.go) | `pdf.NewEngine` passes `document/conformance` for FixedCopy on Letter and A4 |
+| [TestRenderDoc_LetterVsA4PageSize](../tests/render_json_test.go) | `WithPageSize` sets real Letter (`612x792 pt`) vs A4 (`595.28x841.89 pt`) MediaBox |
 
 `tests/browser/` is a module of its own (GOPUSH_GATES D7): `TestPDFEngineConformance_InThePage` runs the same `document/conformance` suite against the real PDF Web Worker in Chrome through `pdf/frontend`.

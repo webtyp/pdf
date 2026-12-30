@@ -3,6 +3,10 @@ package pdf
 import (
 	"bytes"
 
+	"webtyp.com/chart/bar"
+	"webtyp.com/chart/hbar"
+	"webtyp.com/chart/line"
+	"webtyp.com/color"
 	"webtyp.com/document"
 	"webtyp.com/files"
 	. "webtyp.com/fmt"
@@ -104,6 +108,9 @@ func RenderDoc(spec *document.Doc, tf Typeface, store files.ReadWriter, opts ...
 			if err := renderImageGrid(doc, b); err != nil {
 				return nil, err
 			}
+		case document.BlockKindChart:
+			ensurePage()
+			renderChartBlock(doc, b)
 		default:
 			return nil, Err(ErrUnknownBlockKind, b.Kind)
 		}
@@ -245,4 +252,41 @@ func renderImageGrid(doc *Document, b *document.Block) error {
 	}
 	doc.Draw(tbl)
 	return nil
+}
+
+// renderChartBlock draws a declarative BlockKindChart using webtyp/chart vector primitives.
+func renderChartBlock(doc *Document, b *document.Block) {
+	if len(b.ChartItems) == 0 {
+		return
+	}
+	switch b.ChartKind {
+	case document.ChartVerticalBars:
+		c := bar.New(doc).Title(b.Text).Height(55)
+		for _, it := range b.ChartItems {
+			if it.Color != "" {
+				c.AddBar(it.Value, it.Label, color.Color(it.Color))
+			} else {
+				c.AddBar(it.Value, it.Label, color.Color("#3e67e6"))
+			}
+		}
+		c.Draw()
+	case document.ChartLine:
+		c := line.New(doc).Title(b.Text).Height(55)
+		vals := make([]float64, len(b.ChartItems))
+		for i, it := range b.ChartItems {
+			vals[i] = it.Value
+		}
+		c.AddSeries(b.Text, vals, color.Color("#3e67e6"))
+		c.Draw()
+	default:
+		c := hbar.New(doc).Title(b.Text)
+		for _, it := range b.ChartItems {
+			if it.Color != "" {
+				c.AddBar(it.Value, it.Label, it.Detail, color.Color(it.Color))
+			} else {
+				c.AddBar(it.Value, it.Label, it.Detail)
+			}
+		}
+		c.Draw()
+	}
 }

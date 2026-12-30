@@ -95,9 +95,27 @@ func WithLogger(fn func(...any)) Option {
 	}
 }
 
+func pageSizeToMM(v float64, unit string) float64 {
+	switch unit {
+	case "", "mm":
+		return v
+	case "cm":
+		return v * 10
+	case "in":
+		return v * 25.4
+	case "pt":
+		return v * 25.4 / 72
+	default:
+		return v
+	}
+}
+
 func WithPageSize(w, h float64, unit string) Option {
 	return func(d *Document) {
-		// unit is ignored for now as fpdf is initialized with mm by default
+		mmW, mmH := pageSizeToMM(w, unit), pageSizeToMM(h, unit)
+		if mmW > 0 && mmH > 0 {
+			d.internal.SetPageSizeMM(mmW, mmH)
+		}
 	}
 }
 

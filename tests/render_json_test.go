@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"webtyp.com/context"
+	"webtyp.com/document"
 	"webtyp.com/disk"
 	"webtyp.com/files/mem"
 	"webtyp.com/font"
@@ -76,5 +77,32 @@ func TestWorkerHandler_ReturnsPDFBytes(t *testing.T) {
 	}
 	if reply == nil || !strings.HasPrefix(string(reply.Data), "%PDF-") {
 		t.Fatalf("expected PDF bytes from worker handler, got %+v", reply)
+	}
+}
+
+func TestRenderDoc_LetterVsA4PageSize(t *testing.T) {
+	tf := loadTestTypeface(t)
+	letterBytes, err := pdf.RenderDoc(&document.Doc{
+		Keeps:  document.FixedCopy,
+		Paper:  document.Letter,
+		Blocks: []document.Block{{Kind: document.BlockKindH1, Text: "Letter"}},
+	}, tf, mem.New())
+	if err != nil {
+		t.Fatalf("RenderDoc Letter: %v", err)
+	}
+	if !strings.Contains(string(letterBytes), "/MediaBox [0 0 612.00 792.00]") {
+		t.Fatalf("expected Letter MediaBox [0 0 612.00 792.00] in PDF output")
+	}
+
+	a4Bytes, err := pdf.RenderDoc(&document.Doc{
+		Keeps:  document.FixedCopy,
+		Paper:  document.A4,
+		Blocks: []document.Block{{Kind: document.BlockKindH1, Text: "A4"}},
+	}, tf, mem.New())
+	if err != nil {
+		t.Fatalf("RenderDoc A4: %v", err)
+	}
+	if !strings.Contains(string(a4Bytes), "/MediaBox [0 0 595.28 841.89]") {
+		t.Fatalf("expected A4 MediaBox [0 0 595.28 841.89] in PDF output")
 	}
 }
