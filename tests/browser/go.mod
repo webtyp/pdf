@@ -12,7 +12,7 @@ require (
 	webtyp.com/font v0.0.8
 	webtyp.com/js v0.1.15
 	webtyp.com/json v0.5.40
-	webtyp.com/pdf v0.2.1
+	webtyp.com/pdf v0.2.2
 )
 
 require (
