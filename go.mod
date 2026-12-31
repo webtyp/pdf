@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	webtyp.com/chart v0.2.0
 	webtyp.com/color v0.1.27
-	webtyp.com/context v0.0.23
+	webtyp.com/context v0.0.25
 	webtyp.com/disk v0.1.3
 	webtyp.com/document v0.1.0
 	webtyp.com/fetch v0.1.34
@@ -15,13 +15,13 @@ require (
 	webtyp.com/js v0.1.15
 	webtyp.com/json v0.5.40
 	webtyp.com/model v0.3.0
-	webtyp.com/opfs v0.1.6
+	webtyp.com/opfs v0.1.7
 	webtyp.com/time v0.6.8
 	webtyp.com/unixid v0.3.6
 )
 
 require (
-	webtyp.com/await v0.1.4 // indirect
+	webtyp.com/await v0.1.5 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/country v0.0.10 // indirect
 	webtyp.com/escape v0.1.0 // indirect

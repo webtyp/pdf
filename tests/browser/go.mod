@@ -10,7 +10,7 @@ require (
 	webtyp.com/font v0.0.8
 	webtyp.com/js v0.1.15
 	webtyp.com/json v0.5.40
-	webtyp.com/pdf v0.2.2
+	webtyp.com/pdf v0.2.4
 )
 
 require (
@@ -23,12 +23,12 @@ require (
 	golang.org/x/sync v0.23.0 // indirect
 	golang.org/x/tools v0.51.0 // indirect
 	webtyp.com/artifacts v0.1.25 // indirect
-	webtyp.com/await v0.1.4 // indirect
+	webtyp.com/await v0.1.5 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.27 // indirect
 	webtyp.com/components v0.9.7 // indirect
-	webtyp.com/context v0.0.23 // indirect
+	webtyp.com/context v0.0.25 // indirect
 	webtyp.com/country v0.0.10 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/ddl v0.0.70 // indirect
@@ -67,3 +67,5 @@ require (
 	webtyp.com/unixid v0.3.9 // indirect
 	webtyp.com/widget v0.6.62 // indirect
 )
+
+replace webtyp.com/pdf => ../..
