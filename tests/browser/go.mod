@@ -2,8 +2,6 @@ module webtyp.com/pdf/tests/browser
 
 go 1.27.4
 
-replace webtyp.com/pdf => ../..
-
 require (
 	webtyp.com/apptest v0.0.46
 	webtyp.com/base64 v0.0.7
