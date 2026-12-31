@@ -16,13 +16,13 @@ require (
 	webtyp.com/json v0.5.40
 	webtyp.com/model v0.3.0
 	webtyp.com/opfs v0.1.7
-	webtyp.com/time v0.6.8
-	webtyp.com/unixid v0.3.6
+	webtyp.com/time v0.7.1
+	webtyp.com/unixid v0.3.10
 )
 
 require (
 	webtyp.com/await v0.1.5 // indirect
-	webtyp.com/calendar v0.1.0 // indirect
+	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/country v0.0.10 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/filepath v0.1.3 // indirect

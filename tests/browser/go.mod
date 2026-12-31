@@ -10,7 +10,7 @@ require (
 	webtyp.com/font v0.0.8
 	webtyp.com/js v0.1.15
 	webtyp.com/json v0.5.40
-	webtyp.com/pdf v0.2.4
+	webtyp.com/pdf v0.2.6
 )
 
 require (
@@ -62,8 +62,10 @@ require (
 	webtyp.com/sitec v0.2.174 // indirect
 	webtyp.com/storage v0.3.0 // indirect
 	webtyp.com/svg v0.3.56 // indirect
-	webtyp.com/time v0.6.10 // indirect
+	webtyp.com/time v0.7.1 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
-	webtyp.com/unixid v0.3.9 // indirect
+	webtyp.com/unixid v0.3.10 // indirect
 	webtyp.com/widget v0.6.62 // indirect
 )
+
+replace webtyp.com/pdf => ../..
