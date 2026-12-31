@@ -3,7 +3,7 @@ module webtyp.com/pdf/tests/browser
 go 1.27.4
 
 require (
-	webtyp.com/apptest v0.0.57
+	webtyp.com/apptest v0.0.58
 	webtyp.com/base64 v0.0.7
 	webtyp.com/css v0.4.58
 	webtyp.com/document v0.1.0
@@ -54,7 +54,7 @@ require (
 	webtyp.com/model v0.3.3 // indirect
 	webtyp.com/modfind v0.0.14 // indirect
 	webtyp.com/msgtype v0.1.3 // indirect
-	webtyp.com/postgres v0.5.4 // indirect
+	webtyp.com/postgres v0.5.5 // indirect
 	webtyp.com/preferences v0.0.51 // indirect
 	webtyp.com/pwa v0.3.9 // indirect
 	webtyp.com/router v0.5.35 // indirect
