@@ -17,7 +17,6 @@
 | [TestFonts_AllStyles](../tests/fonts_test.go) | Loads and renders all four font styles |
 | [TestFonts_MissingFaceErrors](../tests/fonts_test.go) | Missing font face returns descriptive error |
 | [TestFonts_SubsetsAreSmallerThanDroid](../tests/fonts_test.go) | Font subsetting produces smaller PDFs than full font |
-| [TestPDFVersionFormatting](../fmt_test.go) | Formats PDF version strings |
 | [TestPDFVersionOrder](../fpdf/def_test.go) | PDF version ordering |
 | [TestRenderJSON_InvalidJSON](../tests/render_json_test.go) | Malformed or empty JSON returns `ErrInvalidSpec` |
 | [TestRenderJSON_UnknownBlockKind](../tests/render_json_test.go) | Unsupported block kind returns `ErrUnknownBlockKind` |
